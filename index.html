@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CalcuMate: Unit Converter &amp; Budget Buddy</title>
+<meta name="claude:search" content="CalcuMate is a playful, colourful two-tab website: a unit converter (length, weight, volume, temperature) and a budget buddy with emoji expense categories, a donut chart and a mood message. Sticker-style cards with thick outlines, works on phones, supports light and dark mode. Similar to neo-brutalist converter and budget planner tools.">
+<style>
+:root{
+  --bg:#fff4d6; --card:#ffffff; --ink:#1b1b1f; --muted:#5d5a66; --sh:#1b1b1f; --on:#1b1b1f;
+  --y:#ffd23f; --p:#ff6b9d; --m:#5ee0b0; --b:#7aa2ff; --v:#c9a7ff; --ring:#e7e1d0;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#16151c;--card:#23212d;--ink:#f4efe6;--muted:#b0aab9;--sh:#000;--ring:#383544;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#16151c;--card:#23212d;--ink:#f4efe6;--muted:#b0aab9;--sh:#000;--ring:#383544;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,"Avenir Next","Segoe UI",system-ui,sans-serif;
+  background-image:radial-gradient(var(--ring) 1.5px,transparent 1.5px);background-size:22px 22px}
+main{max-width:580px;margin:0 auto;padding:22px 16px 48px}
+h1{font-size:2.3rem;line-height:1;margin:6px 0 6px;font-weight:900;letter-spacing:-.02em}
+h1 span{background:var(--p);color:var(--on);padding:0 .25em;border:3px solid var(--ink);border-radius:10px;display:inline-block;transform:rotate(-2deg);box-shadow:3px 3px 0 var(--sh)}
+.sub{color:var(--muted);margin:10px 0 20px;font-weight:600}
+.tabs{display:flex;gap:10px;margin-bottom:18px}
+.tabs button{flex:1;font:inherit;font-weight:800;padding:12px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--sh);transition:transform .08s}
+.tabs button[aria-selected="true"]{background:var(--y);color:var(--on);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:18px;box-shadow:6px 6px 0 var(--sh)}
+label{display:block;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 4px}
+input,select{width:100%;font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:3px solid var(--ink);border-radius:12px;padding:10px 12px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font:inherit;font-weight:800;padding:8px 12px;border:3px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--m);color:var(--on)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.full{margin-top:12px}
+.result{margin-top:18px;padding:18px 12px;text-align:center;background:var(--b);color:var(--on);border:3px solid var(--ink);border-radius:16px;font-size:1.8rem;font-weight:900;word-break:break-word;min-height:4.2rem}
+.btn{font:inherit;font-weight:800;padding:11px 16px;border:3px solid var(--ink);border-radius:12px;background:var(--p);color:var(--on);cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.hidden{display:none}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.add .btn{grid-column:1/-1}
+ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:3px solid var(--ink);border-radius:12px;background:var(--bg);font-weight:700}
+li .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);flex:none}
+li .n{flex:1;overflow-wrap:anywhere}
+li button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;cursor:pointer;padding:4px 8px}
+.empty{color:var(--muted);text-align:center;margin:14px 0 0;font-weight:600}
+.viz{display:flex;gap:18px;align-items:center;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.donut{width:150px;height:150px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;background:var(--ring)}
+.donut div{width:90px;height:90px;border-radius:50%;background:var(--card);border:3px solid var(--ink);display:grid;place-items:center;font-weight:900;font-size:1.3rem}
+.legend{display:grid;gap:4px;font-weight:700;font-size:.9rem}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;border:2px solid var(--ink);margin-right:6px}
+.left{margin-top:18px;padding:14px;border:3px solid var(--ink);border-radius:16px;text-align:center;font-weight:900;color:var(--on)}
+.left small{display:block;font-weight:700}
+.left b{font-size:1.7rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>Calcu<span>Mate</span></h1>
+  <p class="sub">Convert anything. Tame your money. ✨</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-conv" aria-selected="true" aria-controls="p-conv">🔄 Converter</button>
+    <button role="tab" id="t-bud" aria-selected="false" aria-controls="p-bud">💸 Budget Buddy</button>
+  </div>
+
+  <section class="card" id="p-conv" role="tabpanel">
+    <div class="chips" id="cats"></div>
+    <label for="val">Value</label>
+    <input id="val" type="number" inputmode="decimal" value="1">
+    <div class="row">
+      <div><label for="from">From</label><select id="from"></select></div>
+      <div><label for="to">To</label><select id="to"></select></div>
+    </div>
+    <div class="result" id="out" aria-live="polite"></div>
+    <div style="text-align:center;margin-top:14px"><button class="btn" id="swap">⇄ Swap</button></div>
+  </section>
+
+  <section class="card hidden" id="p-bud" role="tabpanel">
+    <div class="row" style="margin-top:0">
+      <div><label for="income">Monthly income</label><input id="income" type="number" inputmode="decimal" min="0" value="0"></div>
+      <div><label for="cur">Currency</label>
+        <select id="cur"><option>₹</option><option>$</option><option>€</option><option>£</option><option>¥</option></select></div>
+    </div>
+    <div class="add">
+      <div><label for="ename">Expense</label><input id="ename" type="text" placeholder="e.g. Rent"></div>
+      <div><label for="eamt">Amount</label><input id="eamt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      <div style="grid-column:1/-1"><label for="ecat">Category</label><select id="ecat"></select></div>
+      <button class="btn" id="add">+ Add expense</button>
+    </div>
+    <ul id="list"></ul>
+    <p class="empty" id="empty">Nothing here yet. Add your first expense! 🌱</p>
+    <div class="viz">
+      <div class="donut" id="donut"><div id="pct">0%</div></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="left" id="left"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  var UNITS = {
+    "Length":{"mm":0.001,"cm":0.01,"m":1,"km":1000,"inch":0.0254,"foot":0.3048,"yard":0.9144,"mile":1609.344},
+    "Weight":{"mg":0.000001,"g":0.001,"kg":1,"tonne":1000,"ounce":0.0283495,"pound":0.453592},
+    "Volume":{"ml":0.001,"litre":1,"tsp":0.00492892,"tbsp":0.0147868,"cup":0.24,"gallon (US)":3.78541},
+    "Temperature":{"Celsius":null,"Fahrenheit":null,"Kelvin":null}
+  };
+  var ICON = {"Length":"📏","Weight":"⚖️","Volume":"🧪","Temperature":"🌡️"};
+  var CATS = [["Home","🏠","#ffd23f"],["Food","🍜","#ff6b9d"],["Travel","🚌","#5ee0b0"],["Fun","🎉","#7aa2ff"],["Other","📦","#c9a7ff"]];
+
+  function show(w){var c=w==="conv";$("p-conv").classList.toggle("hidden",!c);$("p-bud").classList.toggle("hidden",c);
+    $("t-conv").setAttribute("aria-selected",c);$("t-bud").setAttribute("aria-selected",!c);}
+  $("t-conv").onclick=function(){show("conv");};$("t-bud").onclick=function(){show("bud");};
+
+  /* Converter */
+  var cat="Length";
+  function toC(v,u){return u==="Celsius"?v:u==="Fahrenheit"?(v-32)*5/9:v-273.15;}
+  function fromC(c,u){return u==="Celsius"?c:u==="Fahrenheit"?c*9/5+32:c+273.15;}
+  function convert(v,a,b){return cat==="Temperature"?fromC(toC(v,a),b):v*UNITS[cat][a]/UNITS[cat][b];}
+  function update(){
+    var v=parseFloat($("val").value);
+    if(isNaN(v)){$("out").textContent="…";return;}
+    $("out").textContent=convert(v,$("from").value,$("to").value).toLocaleString(undefined,{maximumSignificantDigits:8})+" "+$("to").value;
+  }
+  function pick(c){
+    cat=c;
+    Array.prototype.forEach.call($("cats").children,function(b){b.setAttribute("aria-pressed",b.dataset.c===c);});
+    var names=Object.keys(UNITS[c]);
+    [$("from"),$("to")].forEach(function(s,i){
+      s.innerHTML="";names.forEach(function(n){var o=document.createElement("option");o.value=o.textContent=n;s.appendChild(o);});
+      s.value=names[i];
+    });
+    update();
+  }
+  Object.keys(UNITS).forEach(function(c){
+    var b=document.createElement("button");b.className="chip";b.dataset.c=c;b.textContent=ICON[c]+" "+c;
+    b.onclick=function(){pick(c);};$("cats").appendChild(b);
+  });
+  ["val","from","to"].forEach(function(id){$(id).oninput=update;$(id).onchange=update;});
+  $("swap").onclick=function(){var a=$("from").value;$("from").value=$("to").value;$("to").value=a;update();};
+
+  /* Budget */
+  var expenses=[];
+  CATS.forEach(function(c){var o=document.createElement("option");o.value=c[0];o.textContent=c[1]+" "+c[0];$("ecat").appendChild(o);});
+  try{ if((navigator.language||"").toLowerCase()==="en-in") $("cur").value="₹"; else $("cur").value="$"; }catch(e){}
+  function save(){try{localStorage.setItem("calcumate-v1",JSON.stringify({income:$("income").value,cur:$("cur").value,expenses:expenses}));}catch(e){}}
+  function load(){try{var d=JSON.parse(localStorage.getItem("calcumate-v1")||"null");
+    if(d&&Array.isArray(d.expenses)){expenses=d.expenses;$("income").value=d.income||0;if(d.cur)$("cur").value=d.cur;}}catch(e){}}
+  function money(n){return $("cur").value+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function info(name){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===name)return CATS[i];return CATS[4];}
+  function render(){
+    var list=$("list");list.innerHTML="";
+    expenses.forEach(function(x,i){
+      var k=info(x.cat),li=document.createElement("li");
+      var d=document.createElement("span");d.className="dot";d.style.background=k[2];
+      var n=document.createElement("span");n.className="n";n.textContent=k[1]+" "+x.name;
+      var a=document.createElement("span");a.textContent=money(x.amount);
+      var b=document.createElement("button");b.textContent="✕";b.setAttribute("aria-label","Remove "+x.name);
+      b.onclick=function(){expenses.splice(i,1);save();render();};
+      li.appendChild(d);li.appendChild(n);li.appendChild(a);li.appendChild(b);list.appendChild(li);
+    });
+    $("empty").classList.toggle("hidden",expenses.length>0);
+    var income=parseFloat($("income").value)||0;
+    var spent=expenses.reduce(function(s,x){return s+x.amount;},0),left=income-spent;
+    var totals={};expenses.forEach(function(x){var c=info(x.cat)[0];totals[c]=(totals[c]||0)+x.amount;});
+    var stops=[],at=0,legend=$("legend");legend.innerHTML="";
+    CATS.forEach(function(c){
+      var t=totals[c[0]];if(!t)return;
+      var share=t/spent*100;stops.push(c[2]+" "+at+"% "+(at+share)+"%");at+=share;
+      var r=document.createElement("div");var sw=document.createElement("i");sw.style.background=c[2];
+      r.appendChild(sw);r.appendChild(document.createTextNode(c[1]+" "+c[0]+" · "+money(t)));legend.appendChild(r);
+    });
+    $("donut").style.background=stops.length?"conic-gradient("+stops.join(",")+")":"var(--ring)";
+    var pct=income>0?Math.round(spent/income*100):0;
+    $("pct").textContent=pct+"%";
+    var box=$("left"),mood;
+    if(income<=0){mood="Enter your income to begin";box.style.background="var(--y)";}
+    else if(left<0){mood="Over budget. Time to trim! 🔥";box.style.background="var(--p)";}
+    else if(pct>=80){mood="Careful, almost there 👀";box.style.background="var(--y)";}
+    else{mood="Looking good! 🎉";box.style.background="var(--m)";}
+    box.innerHTML="";
+    var s=document.createElement("small");s.textContent="Left this month";
+    var bb=document.createElement("b");bb.textContent=money(left);
+    var m=document.createElement("small");m.textContent=mood;
+    box.appendChild(s);box.appendChild(bb);box.appendChild(m);
+  }
+  function add(){
+    var amt=parseFloat($("eamt").value);
+    if(isNaN(amt)||amt<0){$("eamt").focus();return;}
+    expenses.push({name:$("ename").value.trim()||"Expense",amount:amt,cat:$("ecat").value});
+    $("ename").value="";$("eamt").value="";save();render();$("ename").focus();
+  }
+  $("add").onclick=add;
+  ["ename","eamt"].forEach(function(id){$(id).onkeydown=function(e){if(e.key==="Enter")add();};});
+  $("income").oninput=function(){save();render();};
+  $("cur").onchange=function(){save();render();};
+  load();render();pick("Length");
+})();
+</script>
+</body>
+</html>
